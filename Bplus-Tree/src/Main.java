@@ -123,7 +123,11 @@ public class Main {
                 .collect(Collectors.toList());
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+        //loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, true);
+
+        StockLine stockLine = new StockLine(1);
+        StockLine stockLine1 = new StockLine(8);
 
     }
 }

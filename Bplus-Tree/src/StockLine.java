@@ -17,6 +17,7 @@ public class StockLine {
     public double adjustedClose;
 
     public StockLine(){}
+    public StockLine(int number){ this.numericalDate = number; }
 
     public StockLine(String date, double low, double open, double volume, double high, double close, double adjustedClose, String ticker, String marketId) {
         this.stringDate = date;
