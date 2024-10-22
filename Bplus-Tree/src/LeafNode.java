@@ -19,6 +19,8 @@ public class LeafNode extends TreeNode {
 
     public void addRecord(StockLine stockLine) {
 
+
+
         if(this.dataPointers.size() == order) {
             //TODO: Need to split
             splitNode();

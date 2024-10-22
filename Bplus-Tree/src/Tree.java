@@ -27,9 +27,12 @@ public class Tree {
         //Set the root if it's not there
         if(this.rootNode == null) {
             this.rootNode = new LeafNode(order, stockLine);
+            return;
         }
 
-        this.rootNode.addRecord(stockLine);
+        if(this.rootNode instanceof LeafNode) {
+
+        }
 
         //Find the appropriate node
     }
