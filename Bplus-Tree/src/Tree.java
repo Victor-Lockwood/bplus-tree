@@ -22,18 +22,20 @@ public class Tree {
         this.order = order;
     }
 
+    //Look at Matt Timmerman's answer: https://stackoverflow.com/questions/74595458/should-b-tree-nodes-contain-a-pointer-to-their-parent-c-implementation
     public void insert(StockLine stockLine) {
 
         //Set the root if it's not there
         if(this.rootNode == null) {
-            this.rootNode = new LeafNode(order, stockLine);
+            this.rootNode = new LeafNode(order, stockLine, null, null);
             return;
         }
 
+        //Root node is a leaf, just add the record in
         if(this.rootNode instanceof LeafNode) {
-
+            this.rootNode.addRecord(stockLine);
         }
 
-        //Find the appropriate node
+        //TODO: Find the appropriate node then add it
     }
 }

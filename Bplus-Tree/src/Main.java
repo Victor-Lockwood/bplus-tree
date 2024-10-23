@@ -124,10 +124,18 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-        //loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, true);
+//        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, true);
 
-        StockLine stockLine = new StockLine(1);
-        StockLine stockLine1 = new StockLine(8);
+        StockLine stockLine = new StockLine(8);
+        StockLine stockLine1 = new StockLine(2);
+        StockLine stockLine2 = new StockLine(3);
+
+        Tree tree = new Tree(4);
+        tree.insert(stockLine1);
+        tree.insert(stockLine);
+        tree.insert(stockLine2);
+
+        System.out.println("I just need a breakpoint");
 
     }
 }

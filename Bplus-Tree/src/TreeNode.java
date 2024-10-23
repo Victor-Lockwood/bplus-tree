@@ -12,15 +12,22 @@ public abstract class TreeNode {
      * Points to the next node in the level.
      */
     public TreeNode nextNode;
+
+    /**
+     * Points to the parent up a level, if applicable.
+     */
+    public TreeNode parent;
+
     /**
      * Keys for the children or data pointers.
      */
     ArrayList<Integer> keys;
 
-    protected TreeNode(int order) {
+    protected TreeNode(int order, TreeNode nextNode, TreeNode parent) {
         this.order = order;
-        this.keys = new ArrayList<>();
-        this.nextNode = null;
+        this.keys = new ArrayList<>(order - 1);
+        this.nextNode = nextNode;
+        this.parent = parent;
     }
 
     /**
@@ -32,5 +39,9 @@ public abstract class TreeNode {
     }
 
     public abstract void addRecord(StockLine stockLine);
+
+    public static int getPositionFromNegative(int position) {
+        return (-(position + 1));
+    }
 }
 
