@@ -33,7 +33,9 @@ public class Tree {
 
         //Root node is a leaf, just add the record in
         if(this.rootNode instanceof LeafNode) {
-            this.rootNode.addRecord(stockLine);
+            TreeNode rootCandidate = this.rootNode.addRecord(stockLine);
+
+            if(rootCandidate != null) this.rootNode = rootCandidate;
         }
 
         //TODO: Find the appropriate node then add it

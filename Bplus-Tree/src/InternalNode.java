@@ -14,6 +14,28 @@ public class InternalNode extends TreeNode {
         this.children = new ArrayList<>(order);
     }
 
+    /**
+     * Use when a split occurs and the leaf does not have a parent (it's the root)
+     * @param order
+     * @param nextNode
+     * @param parent
+     * @param firstLeaf
+     * @param secondLeaf
+     */
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, LeafNode firstLeaf, LeafNode secondLeaf) {
+        super(order, nextNode, parent);
+
+        this.children = new ArrayList<>(order);
+
+        //First leaf gets added to children first. First key value gets added to keys first, leaf gets added second to the first leaf
+        this.children.add(firstLeaf);
+        this.keys.add(secondLeaf.keys.get(0));
+        this.children.add(secondLeaf);
+
+        firstLeaf.parent = this;
+        secondLeaf.parent = this;
+    }
+
 
     public LeafNode findNode(int key) {
         //TODO: Does not guarantee which key will be found if there are duplicates, may cause problems
@@ -37,8 +59,10 @@ public class InternalNode extends TreeNode {
         return ((InternalNode) child).findNode(key);
     }
 
-    public void addRecord(StockLine stockLine) {
+    public TreeNode addRecord(StockLine stockLine) {
         LeafNode leaf = findNode(stockLine.getNumericalDate());
         leaf.addRecord(stockLine);
+
+        return null;
     }
 }

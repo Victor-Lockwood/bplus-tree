@@ -25,7 +25,8 @@ public abstract class TreeNode {
 
     protected TreeNode(int order, TreeNode nextNode, TreeNode parent) {
         this.order = order;
-        this.keys = new ArrayList<>(order - 1);
+        //Keep as size order so that we don't reallocate double the array, just check to see if keys.size() == order to know when to split
+        this.keys = new ArrayList<>(order);
         this.nextNode = nextNode;
         this.parent = parent;
     }
@@ -38,7 +39,7 @@ public abstract class TreeNode {
         this.nextNode = node;
     }
 
-    public abstract void addRecord(StockLine stockLine);
+    public abstract TreeNode addRecord(StockLine stockLine);
 
     public static int getPositionFromNegative(int position) {
         return (-(position + 1));

@@ -129,11 +129,13 @@ public class Main {
         StockLine stockLine = new StockLine(8);
         StockLine stockLine1 = new StockLine(2);
         StockLine stockLine2 = new StockLine(3);
+        StockLine stockLine3 = new StockLine(9);
 
         Tree tree = new Tree(4);
         tree.insert(stockLine1);
         tree.insert(stockLine);
         tree.insert(stockLine2);
+        tree.insert(stockLine3);
 
         System.out.println("I just need a breakpoint");
 

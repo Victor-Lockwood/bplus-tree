@@ -2,6 +2,7 @@ import jdk.jshell.spi.ExecutionControl;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 
 public class LeafNode extends TreeNode {
@@ -18,11 +19,20 @@ public class LeafNode extends TreeNode {
         this.dataPointers.add(stockLine);
     }
 
+    public LeafNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<Integer> keys, ArrayList<StockLine> stockLines) {
+        super(order, nextNode, parent);
+
+        this.dataPointers = new ArrayList<>(order);
+
+        this.keys.addAll(keys);
+        this.dataPointers.addAll(stockLines);
+    }
+
     /**
      * Add a record at the leaf level
      * @param stockLine Stockline to insert
      */
-    public void addRecord(StockLine stockLine) {
+    public TreeNode addRecord(StockLine stockLine) {
 
         //Find the spot for the key, insert it
         //TODO: Handle duplicates - go by ticker, then market id.  Walk back and find first instance
@@ -45,15 +55,32 @@ public class LeafNode extends TreeNode {
 
         //Handle a split after insert
         if(this.dataPointers.size() == order) {
-            //TODO: Need to split
-            splitNode();
+            InternalNode newRootCandidate = splitNode();
+            if(newRootCandidate != null) return newRootCandidate;
         }
 
 
+        return null;
     }
 
     //TODO: Fill this out
-    public void splitNode() {
+    public InternalNode splitNode() {
+        int keySize = this.keys.size();
+        int halfKeySize = keySize/2;
 
+        //Copy second half of array lists, put them in a new leaf
+        //fromIndex is inclusive, toIndex is exclusive
+        LeafNode newLeaf = new LeafNode(this.order, this, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)));
+
+        //Halve this leaf's list
+        this.keys = new ArrayList<Integer>(this.keys.subList(0, halfKeySize));
+        this.dataPointers = new ArrayList<StockLine>(this.dataPointers.subList(0, halfKeySize));
+
+        if(this.parent == null) {
+            //This leaf is the root
+            return new InternalNode(this.order, null, null, this, newLeaf);
+        }
+
+        else return null;
     }
 }
