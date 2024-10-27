@@ -37,6 +37,11 @@ public class InternalNode extends TreeNode {
     }
 
 
+    /**
+     * Find the leaf node to insert a key into.
+     * @param key Key to check
+     * @return
+     */
     public LeafNode findNode(int key) {
         //TODO: Does not guarantee which key will be found if there are duplicates, may cause problems
         int position = Collections.binarySearch(this.keys, key);
@@ -57,6 +62,29 @@ public class InternalNode extends TreeNode {
 
         if(child instanceof LeafNode) return (LeafNode) child;
         return ((InternalNode) child).findNode(key);
+    }
+
+    public void insertValue(TreeNode treeNode, int key) {
+        int position = Collections.binarySearch(this.keys, key);
+        //TODO: Handle those stupid duplicates
+
+        if(position < 0) {
+            //Key not in list, convert position
+            //This position will tell us the key of the next size up
+            position = -(position + 1);
+        }
+
+        if(position == keys.size()) {
+            keys.add(key);
+            children.add(treeNode);
+        } else {
+            keys.add(position, key);
+            children.add(position, treeNode);
+        }
+
+        if(keys.size() == order) {
+            //TODO: Split, trickle up
+        }
     }
 
     public TreeNode addRecord(StockLine stockLine) {

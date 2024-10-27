@@ -55,15 +55,18 @@ public class LeafNode extends TreeNode {
 
         //Handle a split after insert
         if(this.dataPointers.size() == order) {
-            InternalNode newRootCandidate = splitNode();
-            if(newRootCandidate != null) return newRootCandidate;
+            return splitNode();
         }
 
 
         return null;
     }
 
-    //TODO: Fill this out
+    /**
+     * Split the node, then add the minimum of the newly created second node into the parent.
+     * If the parent doesn't exist, create a new one as an InternalNode.
+     * @return Null if a parent exists, the new parent otherwise.
+     */
     public InternalNode splitNode() {
         int keySize = this.keys.size();
         int halfKeySize = keySize/2;
@@ -73,14 +76,15 @@ public class LeafNode extends TreeNode {
         LeafNode newLeaf = new LeafNode(this.order, this, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)));
 
         //Halve this leaf's list
-        this.keys = new ArrayList<Integer>(this.keys.subList(0, halfKeySize));
-        this.dataPointers = new ArrayList<StockLine>(this.dataPointers.subList(0, halfKeySize));
+        this.keys = new ArrayList<>(this.keys.subList(0, halfKeySize));
+        this.dataPointers = new ArrayList<>(this.dataPointers.subList(0, halfKeySize));
 
         if(this.parent == null) {
             //This leaf is the root
             return new InternalNode(this.order, null, null, this, newLeaf);
+        } else {
+            ((InternalNode)this.parent).insertValue(newLeaf, newLeaf.keys.get(0));
         }
-
-        else return null;
+        return null;
     }
 }

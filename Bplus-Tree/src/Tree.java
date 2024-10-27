@@ -31,13 +31,15 @@ public class Tree {
             return;
         }
 
+        TreeNode rootCandidate = null;
         //Root node is a leaf, just add the record in
         if(this.rootNode instanceof LeafNode) {
-            TreeNode rootCandidate = this.rootNode.addRecord(stockLine);
-
-            if(rootCandidate != null) this.rootNode = rootCandidate;
+            rootCandidate = this.rootNode.addRecord(stockLine);
+        } else {
+            LeafNode leafToInsert = ((InternalNode) this.rootNode).findNode(stockLine.getNumericalDate());
+            rootCandidate = leafToInsert.addRecord(stockLine);
         }
 
-        //TODO: Find the appropriate node then add it
+        if(rootCandidate != null) this.rootNode = rootCandidate;
     }
 }
