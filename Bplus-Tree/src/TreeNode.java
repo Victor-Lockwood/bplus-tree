@@ -21,7 +21,7 @@ public abstract class TreeNode {
     /**
      * Keys for the children or data pointers.
      */
-    ArrayList<Integer> keys;
+    ArrayList<StockLineKey> keys;
 
     protected TreeNode(int order, TreeNode nextNode, TreeNode parent) {
         this.order = order;

@@ -36,7 +36,7 @@ public class Tree {
         if(this.rootNode instanceof LeafNode) {
             rootCandidate = this.rootNode.addRecord(stockLine);
         } else {
-            LeafNode leafToInsert = ((InternalNode) this.rootNode).findNode(stockLine.getNumericalDate());
+            LeafNode leafToInsert = ((InternalNode) this.rootNode).findNode(stockLine.key);
             rootCandidate = leafToInsert.addRecord(stockLine);
         }
 

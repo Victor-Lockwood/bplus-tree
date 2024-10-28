@@ -15,11 +15,11 @@ public class LeafNode extends TreeNode {
 
         this.dataPointers = new ArrayList<>(order);
 
-        this.keys.add(stockLine.getNumericalDate());
+        this.keys.add(stockLine.key);
         this.dataPointers.add(stockLine);
     }
 
-    public LeafNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<Integer> keys, ArrayList<StockLine> stockLines) {
+    public LeafNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<StockLine> stockLines) {
         super(order, nextNode, parent);
 
         this.dataPointers = new ArrayList<>(order);
@@ -38,18 +38,18 @@ public class LeafNode extends TreeNode {
         //TODO: Handle duplicates - go by ticker, then market id.  Walk back and find first instance
         //I want to keep using the collections api because the returned position works for both the key
         //and pointer
-        int position = Collections.binarySearch(keys, stockLine.getNumericalDate());
+        int position = Collections.binarySearch(keys, stockLine.key, new StockLineComparator());
 
         if(position < 0) position = TreeNode.getPositionFromNegative(position);
         int pointerPosition = position;
 
         if(position == keys.size()) {
             //Key not in the list and greater than the other values
-            keys.add(stockLine.getNumericalDate());
+            keys.add(stockLine.key);
             dataPointers.add(stockLine);
         } else {
             //Stick the record in the appropriate position
-            keys.add(position, stockLine.getNumericalDate());
+            keys.add(position, stockLine.key);
             dataPointers.add(pointerPosition, stockLine);
         }
 

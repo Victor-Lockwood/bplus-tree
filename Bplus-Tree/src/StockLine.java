@@ -16,8 +16,17 @@ public class StockLine {
     public double close;
     public double adjustedClose;
 
+    public StockLineKey key;
+
     public StockLine(){}
     public StockLine(int number){ this.numericalDate = number; }
+    public StockLine(int number, String ticker, String marketid) {
+        this.numericalDate = number;
+        this.ticker = ticker;
+        this.marketId = marketid;
+
+        this.key = new StockLineKey(this.numericalDate, this.ticker, this.marketId);
+    }
 
     public StockLine(String date, double low, double open, double volume, double high, double close, double adjustedClose, String ticker, String marketId) {
         this.stringDate = date;
@@ -30,6 +39,8 @@ public class StockLine {
         this.adjustedClose = adjustedClose;
         this.ticker = ticker;
         this.marketId = marketId;
+
+        this.key = new StockLineKey(this.numericalDate, this.ticker, this.marketId);
     }
 
     /**

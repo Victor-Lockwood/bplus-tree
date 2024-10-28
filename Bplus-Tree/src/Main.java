@@ -3,9 +3,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -126,17 +124,17 @@ public class Main {
     public static void main(String[] args) throws IOException {
 //        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, true);
 
-        StockLine stockLine = new StockLine(1);
-        StockLine stockLine1 = new StockLine(4);
-        StockLine stockLine2 = new StockLine(16);
-        StockLine stockLine3 = new StockLine(20);
-        StockLine stockLine4 = new StockLine(25);
-        StockLine stockLine5 = new StockLine(9);
-        StockLine stockLine6 = new StockLine(13);
-        StockLine stockLine7 = new StockLine(15);
-        StockLine stockLine8 = new StockLine(10);
-        StockLine stockLine9 = new StockLine(11);
-        StockLine stockLine10 = new StockLine(12);
+        StockLine stockLine = new StockLine(1, "a", "a");
+        StockLine stockLine1 = new StockLine(4, "a", "a");
+        StockLine stockLine2 = new StockLine(16, "a", "a");
+        StockLine stockLine3 = new StockLine(20, "a", "a");
+        StockLine stockLine4 = new StockLine(25, "a", "a");
+        StockLine stockLine5 = new StockLine(9, "a", "a");
+        StockLine stockLine6 = new StockLine(13, "a", "a");
+        StockLine stockLine7 = new StockLine(15, "a", "a");
+        StockLine stockLine8 = new StockLine(10, "a", "a");
+        StockLine stockLine9 = new StockLine(11, "a", "a");
+        StockLine stockLine10 = new StockLine(12, "a", "a");
 
         Tree tree = new Tree(4);
         tree.insert(stockLine);
@@ -150,6 +148,23 @@ public class Main {
         tree.insert(stockLine8);
         tree.insert(stockLine9);
         tree.insert(stockLine10);
+
+//        ArrayList<StockLineKey> keys = new ArrayList<>();
+//        keys.add(stockLine.key);
+//        keys.add(stockLine1.key);
+//        keys.add(stockLine2.key);
+//        keys.add(stockLine3.key);
+//        keys.add(stockLine4.key);
+//        keys.add(stockLine5.key);
+//        keys.add(stockLine6.key);
+//        keys.add(stockLine7.key);
+//        keys.add(stockLine8.key);
+//        keys.add(stockLine9.key);
+//        keys.add(stockLine10.key);
+//
+//        keys.sort(new StockLineComparator());
+//        StockLine stockLineX = new StockLine(9, "c", "b");
+//        int pos = Collections.binarySearch(keys, stockLineX.key, new StockLineComparator());
 
         System.out.println("I just need a breakpoint");
 

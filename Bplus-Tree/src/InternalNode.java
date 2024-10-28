@@ -22,7 +22,7 @@ public class InternalNode extends TreeNode {
      * @param firstNode First node from the split that called this.
      * @param secondNode Second node that resulted from the split that called this.
      */
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, TreeNode firstNode, TreeNode secondNode, int key) {
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, TreeNode firstNode, TreeNode secondNode, StockLineKey key) {
         super(order, nextNode, parent);
 
         this.children = new ArrayList<>(order);
@@ -36,7 +36,7 @@ public class InternalNode extends TreeNode {
         secondNode.parent = this;
     }
 
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<Integer> keys, ArrayList<TreeNode> children) {
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<TreeNode> children) {
         super(order, nextNode, parent);
 
         this.children = new ArrayList<>(order);
@@ -52,9 +52,10 @@ public class InternalNode extends TreeNode {
      * @param key Key to check
      * @return
      */
-    public LeafNode findNode(int key) {
+    //TODO: https://stackoverflow.com/questions/901944/implement-binary-search-in-objects
+    public LeafNode findNode(StockLineKey key) {
         //TODO: Does not guarantee which key will be found if there are duplicates, may cause problems
-        int position = Collections.binarySearch(this.keys, key);
+        int position = Collections.binarySearch(this.keys, key, new StockLineComparator());
 
         if(position < 0) {
             //Key not in list, convert position
@@ -74,8 +75,8 @@ public class InternalNode extends TreeNode {
         return ((InternalNode) child).findNode(key);
     }
 
-    public TreeNode insertValue(TreeNode treeNode, int key) {
-        int position = Collections.binarySearch(this.keys, key);
+    public TreeNode insertValue(TreeNode treeNode, StockLineKey key) {
+        int position = Collections.binarySearch(this.keys, key, new StockLineComparator());
         //TODO: Handle those stupid duplicates
 
         if(position < 0) {
@@ -118,7 +119,7 @@ public class InternalNode extends TreeNode {
         this.keys = new ArrayList<>(this.keys.subList(0, halfKeySize));
         this.children = new ArrayList<>(this.children.subList(0, halfChildren));
 
-        int middleKey;
+        StockLineKey middleKey;
 
         if(this.keys.size() > newNode.keys.size()) {
             //Get the last key of the first node
@@ -143,7 +144,7 @@ public class InternalNode extends TreeNode {
     }
 
     public TreeNode addRecord(StockLine stockLine) {
-        LeafNode leaf = findNode(stockLine.getNumericalDate());
+        LeafNode leaf = findNode(stockLine.key);
 
         return leaf.addRecord(stockLine);
     }
