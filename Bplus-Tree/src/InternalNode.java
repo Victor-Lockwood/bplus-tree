@@ -15,25 +15,35 @@ public class InternalNode extends TreeNode {
     }
 
     /**
-     * Use when a split occurs and the leaf does not have a parent (it's the root)
-     * @param order
-     * @param nextNode
-     * @param parent
-     * @param firstLeaf
-     * @param secondLeaf
+     * Use when a split occurs and the caller does not have a parent (it's the root).
+     * @param order Order for the B+ tree.  Max number of children for a node.
+     * @param nextNode Next node in the same level as this one.
+     * @param parent Parent of this node, one level up.
+     * @param firstNode First node from the split that called this.
+     * @param secondNode Second node that resulted from the split that called this.
      */
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, LeafNode firstLeaf, LeafNode secondLeaf) {
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, TreeNode firstNode, TreeNode secondNode, int key) {
         super(order, nextNode, parent);
 
         this.children = new ArrayList<>(order);
 
         //First leaf gets added to children first. First key value gets added to keys first, leaf gets added second to the first leaf
-        this.children.add(firstLeaf);
-        this.keys.add(secondLeaf.keys.get(0));
-        this.children.add(secondLeaf);
+        this.children.add(firstNode);
+        this.keys.add(key);
+        this.children.add(secondNode);
 
-        firstLeaf.parent = this;
-        secondLeaf.parent = this;
+        firstNode.parent = this;
+        secondNode.parent = this;
+    }
+
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<Integer> keys, ArrayList<TreeNode> children) {
+        super(order, nextNode, parent);
+
+        this.children = new ArrayList<>(order);
+
+        //First leaf gets added to children first. First key value gets added to keys first, leaf gets added second to the first leaf
+        this.children.addAll(children);
+        this.keys.addAll(keys);
     }
 
 
@@ -64,7 +74,7 @@ public class InternalNode extends TreeNode {
         return ((InternalNode) child).findNode(key);
     }
 
-    public void insertValue(TreeNode treeNode, int key) {
+    public TreeNode insertValue(TreeNode treeNode, int key) {
         int position = Collections.binarySearch(this.keys, key);
         //TODO: Handle those stupid duplicates
 
@@ -79,18 +89,62 @@ public class InternalNode extends TreeNode {
             children.add(treeNode);
         } else {
             keys.add(position, key);
-            children.add(position, treeNode);
+            children.add(position + 1, treeNode);
         }
 
+        treeNode.parent = this;
+
         if(keys.size() == order) {
-            //TODO: Split, trickle up
+            return splitNode();
         }
+
+        return null;
+    }
+
+    public InternalNode splitNode() {
+        //In case of an odd number, we want the first half to be the larger half
+        int keySize = this.keys.size();
+        int halfKeySize = keySize - (keySize/2);
+
+        int childrenSize = this.children.size();
+        int halfChildren = childrenSize - (childrenSize/2);
+
+        //Copy second half of array lists, put them in a new leaf
+        //fromIndex is inclusive, toIndex is exclusive
+        InternalNode newNode = new InternalNode(this.order, null, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.children.subList(halfChildren, childrenSize)));
+        this.nextNode = newNode;
+
+        //Halve this leaf's list
+        this.keys = new ArrayList<>(this.keys.subList(0, halfKeySize));
+        this.children = new ArrayList<>(this.children.subList(0, halfChildren));
+
+        int middleKey;
+
+        if(this.keys.size() > newNode.keys.size()) {
+            //Get the last key of the first node
+            middleKey = this.keys.get(halfKeySize - 1);
+            this.keys.remove(halfKeySize - 1);
+        } else {
+            middleKey = newNode.keys.get(0);
+            newNode.keys.remove(0);
+        }
+
+        if(this.parent == null) {
+            //This leaf is the root
+            InternalNode newParent = new InternalNode(this.order, null, null, this, newNode, middleKey);
+            this.parent = newParent;
+            newNode.parent = newParent;
+
+            return newParent;
+        } else {
+            return (InternalNode) ((InternalNode)this.parent).insertValue(newNode, newNode.keys.get(0));
+        }
+        //return null;
     }
 
     public TreeNode addRecord(StockLine stockLine) {
         LeafNode leaf = findNode(stockLine.getNumericalDate());
-        leaf.addRecord(stockLine);
 
-        return null;
+        return leaf.addRecord(stockLine);
     }
 }

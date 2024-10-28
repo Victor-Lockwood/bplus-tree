@@ -73,7 +73,8 @@ public class LeafNode extends TreeNode {
 
         //Copy second half of array lists, put them in a new leaf
         //fromIndex is inclusive, toIndex is exclusive
-        LeafNode newLeaf = new LeafNode(this.order, this, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)));
+        LeafNode newLeaf = new LeafNode(this.order, null, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)));
+        this.nextNode = newLeaf;
 
         //Halve this leaf's list
         this.keys = new ArrayList<>(this.keys.subList(0, halfKeySize));
@@ -81,10 +82,14 @@ public class LeafNode extends TreeNode {
 
         if(this.parent == null) {
             //This leaf is the root
-            return new InternalNode(this.order, null, null, this, newLeaf);
+            InternalNode newParent = new InternalNode(this.order, null, null, this, newLeaf, newLeaf.keys.get(0));
+            this.parent = newParent;
+            newLeaf.parent = newParent;
+
+            return newParent;
         } else {
-            ((InternalNode)this.parent).insertValue(newLeaf, newLeaf.keys.get(0));
+            return (InternalNode) ((InternalNode)this.parent).insertValue(newLeaf, newLeaf.keys.get(0));
         }
-        return null;
+
     }
 }
