@@ -8,8 +8,8 @@ public class InternalNode extends TreeNode {
      */
     public ArrayList<TreeNode> children;
 
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent) {
-        super(order, nextNode, parent);
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, StockLineComparator comparator) {
+        super(order, nextNode, parent, comparator);
 
         this.children = new ArrayList<>(order);
     }
@@ -22,8 +22,8 @@ public class InternalNode extends TreeNode {
      * @param firstNode First node from the split that called this.
      * @param secondNode Second node that resulted from the split that called this.
      */
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, TreeNode firstNode, TreeNode secondNode, StockLineKey key) {
-        super(order, nextNode, parent);
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, TreeNode firstNode, TreeNode secondNode, StockLineKey key, StockLineComparator comparator) {
+        super(order, nextNode, parent, comparator);
 
         this.children = new ArrayList<>(order);
 
@@ -36,8 +36,8 @@ public class InternalNode extends TreeNode {
         secondNode.parent = this;
     }
 
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<TreeNode> children) {
-        super(order, nextNode, parent);
+    public InternalNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<TreeNode> children, StockLineComparator comparator) {
+        super(order, nextNode, parent, comparator);
 
         this.children = new ArrayList<>(order);
 
@@ -52,10 +52,10 @@ public class InternalNode extends TreeNode {
      * @param key Key to check
      * @return
      */
-    //TODO: https://stackoverflow.com/questions/901944/implement-binary-search-in-objects
     public LeafNode findNode(StockLineKey key) {
-        //TODO: Does not guarantee which key will be found if there are duplicates, may cause problems
-        int position = Collections.binarySearch(this.keys, key, new StockLineComparator());
+        //Binary search does not guarantee which key will be found if there are duplicates, but this shouldn't be an issue
+        //because the key has all three necessary fields.
+        int position = Collections.binarySearch(this.keys, key, this.comparator);
 
         if(position < 0) {
             //Key not in list, convert position
@@ -76,8 +76,7 @@ public class InternalNode extends TreeNode {
     }
 
     public TreeNode insertValue(TreeNode treeNode, StockLineKey key) {
-        int position = Collections.binarySearch(this.keys, key, new StockLineComparator());
-        //TODO: Handle those stupid duplicates
+        int position = Collections.binarySearch(this.keys, key, this.comparator);
 
         if(position < 0) {
             //Key not in list, convert position
@@ -112,7 +111,7 @@ public class InternalNode extends TreeNode {
 
         //Copy second half of array lists, put them in a new leaf
         //fromIndex is inclusive, toIndex is exclusive
-        InternalNode newNode = new InternalNode(this.order, null, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.children.subList(halfChildren, childrenSize)));
+        InternalNode newNode = new InternalNode(this.order, this.nextNode, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.children.subList(halfChildren, childrenSize)), this.comparator);
         this.nextNode = newNode;
 
         //Halve this leaf's list
@@ -132,7 +131,7 @@ public class InternalNode extends TreeNode {
 
         if(this.parent == null) {
             //This leaf is the root
-            InternalNode newParent = new InternalNode(this.order, null, null, this, newNode, middleKey);
+            InternalNode newParent = new InternalNode(this.order, null, null, this, newNode, middleKey, this.comparator);
             this.parent = newParent;
             newNode.parent = newParent;
 

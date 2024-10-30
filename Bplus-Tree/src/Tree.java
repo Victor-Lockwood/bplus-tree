@@ -16,10 +16,13 @@
 public class Tree {
     public TreeNode rootNode;
 
+    StockLineComparator comparator;
+
     public final int order;
 
     public Tree(int order) {
         this.order = order;
+        this.comparator = new StockLineComparator();
     }
 
     //Look at Matt Timmerman's answer: https://stackoverflow.com/questions/74595458/should-b-tree-nodes-contain-a-pointer-to-their-parent-c-implementation
@@ -27,7 +30,7 @@ public class Tree {
 
         //Set the root if it's not there
         if(this.rootNode == null) {
-            this.rootNode = new LeafNode(order, stockLine, null, null);
+            this.rootNode = new LeafNode(order, stockLine, null, null, this.comparator);
             return;
         }
 
@@ -41,5 +44,33 @@ public class Tree {
         }
 
         if(rootCandidate != null) this.rootNode = rootCandidate;
+    }
+
+    public LeafNode getMinimumLeaf() {
+        if(this.rootNode instanceof LeafNode) return (LeafNode) this.rootNode;
+
+        return ((InternalNode) this.rootNode).findNode(new StockLineKey(-1, "a", "a"));
+    }
+
+    public boolean dataInOrder() {
+        LeafNode compareNode = getMinimumLeaf();
+        int numberOfLeaves = 0;
+        int numberOfKeys = 0;
+
+        while(compareNode != null){
+            numberOfLeaves++;
+            for(int i = 0; i < compareNode.dataPointers.size(); i++) {
+                numberOfKeys++;
+                if(i+1 < compareNode.dataPointers.size()) {
+                    if(comparator.compare(compareNode.keys.get(i), compareNode.keys.get(i+1)) > 0) return false;
+                }
+            }
+            compareNode = (LeafNode) compareNode.nextNode;
+        }
+
+        System.out.println("Number of leaves: " + numberOfLeaves);
+        System.out.println("Number of keys: " + numberOfKeys);
+
+        return true;
     }
 }

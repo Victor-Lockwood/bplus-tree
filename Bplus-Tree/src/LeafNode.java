@@ -2,16 +2,14 @@ import jdk.jshell.spi.ExecutionControl;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
-
 
 public class LeafNode extends TreeNode {
     ArrayList<StockLine> dataPointers;
 
 
 
-    public LeafNode(int order, StockLine stockLine, TreeNode nextNode, TreeNode parent) {
-        super(order, nextNode, parent);
+    public LeafNode(int order, StockLine stockLine, TreeNode nextNode, TreeNode parent, StockLineComparator comparator) {
+        super(order, nextNode, parent, comparator);
 
         this.dataPointers = new ArrayList<>(order);
 
@@ -19,8 +17,8 @@ public class LeafNode extends TreeNode {
         this.dataPointers.add(stockLine);
     }
 
-    public LeafNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<StockLine> stockLines) {
-        super(order, nextNode, parent);
+    public LeafNode(int order, TreeNode nextNode, TreeNode parent, ArrayList<StockLineKey> keys, ArrayList<StockLine> stockLines, StockLineComparator comparator) {
+        super(order, nextNode, parent, comparator);
 
         this.dataPointers = new ArrayList<>(order);
 
@@ -73,7 +71,7 @@ public class LeafNode extends TreeNode {
 
         //Copy second half of array lists, put them in a new leaf
         //fromIndex is inclusive, toIndex is exclusive
-        LeafNode newLeaf = new LeafNode(this.order, null, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)));
+        LeafNode newLeaf = new LeafNode(this.order, this.nextNode, this.parent, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.dataPointers.subList(halfKeySize, keySize)), comparator);
         this.nextNode = newLeaf;
 
         //Halve this leaf's list
@@ -82,9 +80,10 @@ public class LeafNode extends TreeNode {
 
         if(this.parent == null) {
             //This leaf is the root
-            InternalNode newParent = new InternalNode(this.order, null, null, this, newLeaf, newLeaf.keys.get(0));
+            InternalNode newParent = new InternalNode(this.order, null, null, this, newLeaf, newLeaf.keys.get(0), this.comparator);
             this.parent = newParent;
             newLeaf.parent = newParent;
+            this.nextNode = newLeaf;
 
             return newParent;
         } else {

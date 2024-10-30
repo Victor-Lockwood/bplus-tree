@@ -23,10 +23,10 @@ public class Main {
     static final String SP500_ID = "sp500";
     static final String SP500_PATH = "stock_market_data//" + SP500_ID + "//csv//";
 
-    static boolean isVerbose = true;
+    static boolean isVerbose = false;
+    static int numberOfInsertedStockLines = 0;
 
-
-    public static void loadData(List<String> csvList, String directoryPath, String marketId, boolean verbose) throws IOException {
+    public static void loadData(List<String> csvList, String directoryPath, String marketId, boolean verbose, Tree tree) throws IOException {
 
         for(String csv: csvList) {
 
@@ -100,6 +100,9 @@ public class Main {
                                 "Volume: " + stockLine.volume + "\n"
                         );
                     }
+
+                    tree.insert(stockLine);
+                    numberOfInsertedStockLines++;
                 }
 
             }
@@ -122,51 +125,49 @@ public class Main {
     }
 
     public static void main(String[] args) throws IOException {
-//        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, true);
 
-        StockLine stockLine = new StockLine(1, "a", "a");
-        StockLine stockLine1 = new StockLine(4, "a", "a");
-        StockLine stockLine2 = new StockLine(16, "a", "a");
-        StockLine stockLine3 = new StockLine(20, "a", "a");
-        StockLine stockLine4 = new StockLine(25, "a", "a");
-        StockLine stockLine5 = new StockLine(9, "a", "a");
-        StockLine stockLine6 = new StockLine(13, "a", "a");
-        StockLine stockLine7 = new StockLine(15, "a", "a");
-        StockLine stockLine8 = new StockLine(10, "a", "a");
-        StockLine stockLine9 = new StockLine(11, "a", "a");
-        StockLine stockLine10 = new StockLine(12, "a", "a");
-
-        Tree tree = new Tree(4);
-        tree.insert(stockLine);
-        tree.insert(stockLine1);
-        tree.insert(stockLine2);
-        tree.insert(stockLine3);
-        tree.insert(stockLine4);
-        tree.insert(stockLine5);
-        tree.insert(stockLine6);
-        tree.insert(stockLine7);
-        tree.insert(stockLine8);
-        tree.insert(stockLine9);
-        tree.insert(stockLine10);
-
-//        ArrayList<StockLineKey> keys = new ArrayList<>();
-//        keys.add(stockLine.key);
-//        keys.add(stockLine1.key);
-//        keys.add(stockLine2.key);
-//        keys.add(stockLine3.key);
-//        keys.add(stockLine4.key);
-//        keys.add(stockLine5.key);
-//        keys.add(stockLine6.key);
-//        keys.add(stockLine7.key);
-//        keys.add(stockLine8.key);
-//        keys.add(stockLine9.key);
-//        keys.add(stockLine10.key);
+//        StockLine stockLine = new StockLine(1, "a", "a");
+//        StockLine stockLine1 = new StockLine(4, "a", "a");
+//        StockLine stockLine2 = new StockLine(16, "a", "a");
+//        StockLine stockLine3 = new StockLine(20, "a", "a");
+//        StockLine stockLine4 = new StockLine(25, "a", "a");
+//        StockLine stockLine5 = new StockLine(9, "a", "a");
+//        StockLine stockLine6 = new StockLine(13, "a", "a");
+//        StockLine stockLine7 = new StockLine(15, "a", "a");
+//        StockLine stockLine8 = new StockLine(10, "a", "a");
+//        StockLine stockLine9 = new StockLine(11, "a", "a");
+//        StockLine stockLine10 = new StockLine(12, "a", "a");
 //
-//        keys.sort(new StockLineComparator());
-//        StockLine stockLineX = new StockLine(9, "c", "b");
-//        int pos = Collections.binarySearch(keys, stockLineX.key, new StockLineComparator());
+//        Tree tree = new Tree(6);
+//        tree.insert(stockLine);
+//        tree.insert(stockLine1);
+//        tree.insert(stockLine2);
+//        tree.insert(stockLine3);
+//        tree.insert(stockLine4);
+//        tree.insert(stockLine5);
+//        tree.insert(stockLine6);
+//        tree.insert(stockLine7);
+//        tree.insert(stockLine8);
+//        tree.insert(stockLine9);
+//        tree.insert(stockLine10);
+//        System.out.println("Need breakpoint");
 
-        System.out.println("I just need a breakpoint");
+        Tree tree = new Tree(10);
+        System.out.println("Loading forbes data.");
+        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, false, tree);
+        System.out.println("Forbes data loaded.");
+        System.out.println("Loading SP500.");
+        loadData(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, false, tree);
+        System.out.println("SP500 data loaded.");
+        System.out.println("Loading NASDAQ.");
+        loadData(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, false, tree);
+        System.out.println("Loading NYSE.");
+        loadData(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, false, tree);
+        System.out.println("NYSE data loaded.");
 
+        System.out.println("Number of inserted stocklines: " + numberOfInsertedStockLines);
+        boolean result = tree.dataInOrder();
+        System.out.println("In order: " + result);
+        System.out.println("Breakpoint");
     }
 }
