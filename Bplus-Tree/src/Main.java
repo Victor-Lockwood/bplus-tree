@@ -126,11 +126,11 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
 
-//        StockLine stockLine = new StockLine(1, "a", "a");
-//        StockLine stockLine1 = new StockLine(4, "a", "a");
-//        StockLine stockLine2 = new StockLine(16, "a", "a");
-//        StockLine stockLine3 = new StockLine(20, "a", "a");
-//        StockLine stockLine4 = new StockLine(25, "a", "a");
+//        StockLine stockLine = new StockLine(1, "b", "a");
+//        StockLine stockLine1 = new StockLine(1, "a", "a");
+//        StockLine stockLine2 = new StockLine(1, "a", "a");
+//        StockLine stockLine3 = new StockLine(1, "b", "a");
+//        StockLine stockLine4 = new StockLine(1, "a", "a");
 //        StockLine stockLine5 = new StockLine(9, "a", "a");
 //        StockLine stockLine6 = new StockLine(13, "a", "a");
 //        StockLine stockLine7 = new StockLine(15, "a", "a");
@@ -138,7 +138,7 @@ public class Main {
 //        StockLine stockLine9 = new StockLine(11, "a", "a");
 //        StockLine stockLine10 = new StockLine(12, "a", "a");
 //
-//        Tree tree = new Tree(6);
+//        Tree tree = new Tree(4);
 //        tree.insert(stockLine);
 //        tree.insert(stockLine1);
 //        tree.insert(stockLine2);

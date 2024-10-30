@@ -1,7 +1,4 @@
-import jdk.jshell.spi.ExecutionControl;
-
 import java.util.ArrayList;
-import java.util.Collections;
 
 public class LeafNode extends TreeNode {
     ArrayList<StockLine> dataPointers;
@@ -32,14 +29,13 @@ public class LeafNode extends TreeNode {
      */
     public TreeNode addRecord(StockLine stockLine) {
 
-        //Find the spot for the key, insert it
-        //TODO: Handle duplicates - go by ticker, then market id.  Walk back and find first instance
-        //I want to keep using the collections api because the returned position works for both the key
-        //and pointer
-        int position = Collections.binarySearch(keys, stockLine.key, new StockLineComparator());
+        int position = 0;
 
-        if(position < 0) position = TreeNode.getPositionFromNegative(position);
-        int pointerPosition = position;
+        for(StockLineKey nodeKey: this.keys) {
+
+            if(comparator.compare(stockLine.key, nodeKey) <= 0) break;
+            position++;
+        }
 
         if(position == keys.size()) {
             //Key not in the list and greater than the other values
@@ -48,7 +44,7 @@ public class LeafNode extends TreeNode {
         } else {
             //Stick the record in the appropriate position
             keys.add(position, stockLine.key);
-            dataPointers.add(pointerPosition, stockLine);
+            dataPointers.add(position, stockLine);
         }
 
         //Handle a split after insert

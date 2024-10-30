@@ -43,6 +43,10 @@ public class InternalNode extends TreeNode {
 
         //First leaf gets added to children first. First key value gets added to keys first, leaf gets added second to the first leaf
         this.children.addAll(children);
+        for(TreeNode node: this.children) {
+            node.parent = this;
+        }
+
         this.keys.addAll(keys);
     }
 
@@ -53,25 +57,21 @@ public class InternalNode extends TreeNode {
      * @return
      */
     public LeafNode findNode(StockLineKey key) {
-        //Binary search does not guarantee which key will be found if there are duplicates, but this shouldn't be an issue
-        //because the key has all three necessary fields.
-        int position = Collections.binarySearch(this.keys, key, this.comparator);
 
-        if(position < 0) {
-            //Key not in list, convert position
-            //This position will tell us the key of the next size up
-            position = -(position + 1);
+        int position = 0;
+
+        for(StockLineKey nodeKey: this.keys) {
+            if(comparator.compare(key, nodeKey) < 0 ) break;
+            position++;
         }
-//        if (position == this.keys.size()) {
-//            //All elements less than key.  More references than keys, so position should actually be correct here
-//
-//        }
 
         //Note to self: Shifting of keys doesn't happen here - we just want the node
 
         TreeNode child = children.get(position);
 
-        if(child instanceof LeafNode) return (LeafNode) child;
+        if(child instanceof LeafNode) {
+            return (LeafNode) child;
+        }
         return ((InternalNode) child).findNode(key);
     }
 
@@ -111,19 +111,21 @@ public class InternalNode extends TreeNode {
 
         //Copy second half of array lists, put them in a new leaf
         //fromIndex is inclusive, toIndex is exclusive
-        InternalNode newNode = new InternalNode(this.order, this.nextNode, null, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.children.subList(halfChildren, childrenSize)), this.comparator);
+        InternalNode newNode = new InternalNode(this.order, this.nextNode, this.parent, new ArrayList<>(this.keys.subList(halfKeySize, keySize)), new ArrayList<>(this.children.subList(halfChildren, childrenSize)), this.comparator);
         this.nextNode = newNode;
 
         //Halve this leaf's list
         this.keys = new ArrayList<>(this.keys.subList(0, halfKeySize));
         this.children = new ArrayList<>(this.children.subList(0, halfChildren));
+        //TreeNode lastChild = this.children.get(this.children.size() - 1);
+        //lastChild.nextNode
 
         StockLineKey middleKey;
 
         if(this.keys.size() > newNode.keys.size()) {
             //Get the last key of the first node
-            middleKey = this.keys.get(halfKeySize - 1);
-            this.keys.remove(halfKeySize - 1);
+            middleKey = this.keys.get(this.keys.size() - 1);
+            this.keys.remove(this.keys.size() - 1);
         } else {
             middleKey = newNode.keys.get(0);
             newNode.keys.remove(0);
@@ -137,9 +139,8 @@ public class InternalNode extends TreeNode {
 
             return newParent;
         } else {
-            return (InternalNode) ((InternalNode)this.parent).insertValue(newNode, newNode.keys.get(0));
+            return (InternalNode) ((InternalNode)this.parent).insertValue(newNode, middleKey);
         }
-        //return null;
     }
 
     public TreeNode addRecord(StockLine stockLine) {

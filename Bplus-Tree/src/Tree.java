@@ -6,7 +6,7 @@
  * Internal nodes: k = # of keys, all keys in first child's subtree are less than the node's
  * first key.  All keys in ith child's subtree are between (i -1)th and ith keys
  *
- * Root has at least two children (TODO: Check for initial)
+ * Root has at least two children
  * Every non-root internal node has at least floor(order/2) children
  * Every leaf contains at least floor(order/2) keys.
  * Every key from the the table appears in a leaf.
@@ -59,10 +59,12 @@ public class Tree {
 
         while(compareNode != null){
             numberOfLeaves++;
-            for(int i = 0; i < compareNode.dataPointers.size(); i++) {
+            for(int i = 0; i < compareNode.keys.size(); i++) {
                 numberOfKeys++;
-                if(i+1 < compareNode.dataPointers.size()) {
+                if(i+1 < compareNode.keys.size()) {
                     if(comparator.compare(compareNode.keys.get(i), compareNode.keys.get(i+1)) > 0) return false;
+                } else if(compareNode.nextNode != null && !compareNode.nextNode.keys.isEmpty()) {
+                    if(comparator.compare(compareNode.keys.get(i), compareNode.nextNode.keys.get(0)) > 0) return false;
                 }
             }
             compareNode = (LeafNode) compareNode.nextNode;
