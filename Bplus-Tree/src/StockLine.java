@@ -72,4 +72,19 @@ public class StockLine {
 
         return date;
     }
+
+    public String toString() {
+        return
+                "Ticker: " + this.ticker + "\n" +
+                        "Market ID: " + this.marketId + "\n" +
+                        "Date: " + this.getStringDate() + " (" + this.getNumericalDate() + ")\n" +
+                        "Open: " + this.open + "\n" +
+                        "Close: " + this.close + "\n" +
+                        "Adjusted Close: " + this.adjustedClose + "\n" +
+                        "Low: " + this.low + "\n" +
+                        "High: " + this.high + "\n" +
+                        "Volume: " + this.volume + "\n"
+        ;
+    }
+
 }

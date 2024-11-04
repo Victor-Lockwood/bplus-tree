@@ -3,7 +3,11 @@ import java.util.ArrayList;
 public class LeafNode extends TreeNode {
     ArrayList<StockLine> dataPointers;
 
-
+    public void printStockLines(){
+        for(StockLine stockLine: this.dataPointers) {
+            System.out.println(stockLine);
+        }
+    }
 
     public LeafNode(int order, StockLine stockLine, TreeNode nextNode, TreeNode parent, StockLineComparator comparator) {
         super(order, nextNode, parent, comparator);
@@ -25,15 +29,20 @@ public class LeafNode extends TreeNode {
 
     /**
      * Add a record at the leaf level
-     * @param stockLine Stockline to insert
+     * @param stockLine StockLine to insert
      */
     public TreeNode addRecord(StockLine stockLine) {
 
         int position = 0;
 
         for(StockLineKey nodeKey: this.keys) {
+            //Don't want dupes
+            if(comparator.compare(stockLine.key, nodeKey) == 0) {
+                System.out.println("Skipping duplicate: " + stockLine.key);
+                return null;
+            }
 
-            if(comparator.compare(stockLine.key, nodeKey) <= 0) break;
+            if(comparator.compare(stockLine.key, nodeKey) < 0) break;
             position++;
         }
 

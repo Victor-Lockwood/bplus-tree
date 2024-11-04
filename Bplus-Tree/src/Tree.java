@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 /**
  * Used this example implementation to help structure these objects:
  * <a href="https://www.geeksforgeeks.org/java-program-to-implement-b-tree/">...</a>
@@ -37,7 +39,7 @@ public class Tree {
         TreeNode rootCandidate = null;
         //Root node is a leaf, just add the record in
         if(this.rootNode instanceof LeafNode) {
-            rootCandidate = this.rootNode.addRecord(stockLine);
+            rootCandidate = ((LeafNode)this.rootNode).addRecord(stockLine);
         } else {
             LeafNode leafToInsert = ((InternalNode) this.rootNode).findNode(stockLine.key);
             rootCandidate = leafToInsert.addRecord(stockLine);
@@ -46,10 +48,49 @@ public class Tree {
         if(rootCandidate != null) this.rootNode = rootCandidate;
     }
 
+    /**
+     * See if a value exists in the tree.
+     * @param key StockLineKey to check for.
+     * @return
+     */
+    public ArrayList<LeafNode> search(StockLineKey key, boolean date, boolean dateTicker, boolean dateMarket) {
+        ArrayList<LeafNode> candidates = new ArrayList<>();
+        LeafNode candidate = null;
+        if(this.rootNode instanceof LeafNode) {
+            if(checkIfKeyInLeaf((LeafNode) this.rootNode, key, this.comparator, date, dateTicker, dateMarket)) candidate = (LeafNode) this.rootNode;
+        } else {
+            candidate = ((InternalNode) this.rootNode).findNode(key);
+        }
+
+
+        while(candidate != null) {
+            if(checkIfKeyInLeaf(candidate, key, this.comparator, date, dateTicker, dateMarket)) candidates.add(candidate);
+            candidate = (LeafNode) candidate.nextNode;
+        }
+
+        return candidates;
+    }
+
     public LeafNode getMinimumLeaf() {
         if(this.rootNode instanceof LeafNode) return (LeafNode) this.rootNode;
 
         return ((InternalNode) this.rootNode).findNode(new StockLineKey(-1, "a", "a"));
+    }
+
+    public static boolean checkIfKeyInLeaf(LeafNode leaf, StockLineKey key, StockLineComparator comparator, boolean date, boolean dateTicker, boolean dateMarket) {
+        for(StockLineKey nodeKey: leaf.keys) {
+            if(date) {
+                if(comparator.compareDate(key, nodeKey) == 0) return true;
+            } else if(dateTicker) {
+                if(comparator.compareDateAndTicker(key, nodeKey) == 0) return true;
+            } else if(dateMarket) {
+                if(comparator.compareDateAndMarket(key, nodeKey) == 0) return true;
+            } else {
+                if(comparator.compare(key, nodeKey) == 0) return true;
+            }
+
+        }
+        return false;
     }
 
     public boolean dataInOrder() {

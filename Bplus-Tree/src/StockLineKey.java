@@ -12,4 +12,7 @@ public class StockLineKey {
 
     }
 
+    public String toString() {
+        return "date: " + this.date + ", ticker: " + this.ticker + ", marketId: " + this.marketId;
+    }
 }

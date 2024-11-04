@@ -23,10 +23,16 @@ public class Main {
     static final String SP500_ID = "sp500";
     static final String SP500_PATH = "stock_market_data//" + SP500_ID + "//csv//";
 
+
+    static final Integer threshold = 250000;
+
+    static ArrayList<StockLine> stockLineSearchList = new ArrayList<>();
+
     static boolean isVerbose = false;
     static int numberOfInsertedStockLines = 0;
 
     public static void loadData(List<String> csvList, String directoryPath, String marketId, boolean verbose, Tree tree) throws IOException {
+        Random random = new Random();
 
         for(String csv: csvList) {
 
@@ -88,21 +94,14 @@ public class Main {
                     }
 
                     if(verbose) {
-                        System.out.println(
-                                "Ticker: " + stockLine.ticker + "\n" +
-                                "Market ID: " + stockLine.marketId + "\n" +
-                                "Date: " + stockLine.getStringDate() + " (" + stockLine.getNumericalDate() + ")\n" +
-                                "Open: " + stockLine.open + "\n" +
-                                "Close: " + stockLine.close + "\n" +
-                                "Adjusted Close: " + stockLine.adjustedClose + "\n" +
-                                "Low: " + stockLine.low + "\n" +
-                                "High: " + stockLine.high + "\n" +
-                                "Volume: " + stockLine.volume + "\n"
-                        );
+                        System.out.println(stockLine);
                     }
 
                     tree.insert(stockLine);
                     numberOfInsertedStockLines++;
+
+                    int randomNumber = random.nextInt(threshold + 1);
+                    if(randomNumber == 100) stockLineSearchList.add(stockLine);
                 }
 
             }
@@ -138,6 +137,8 @@ public class Main {
 //        StockLine stockLine9 = new StockLine(11, "a", "a");
 //        StockLine stockLine10 = new StockLine(12, "a", "a");
 //
+//        StockLine uninserted = new StockLine(100, "a", "a");
+//
 //        Tree tree = new Tree(4);
 //        tree.insert(stockLine);
 //        tree.insert(stockLine1);
@@ -150,6 +151,12 @@ public class Main {
 //        tree.insert(stockLine8);
 //        tree.insert(stockLine9);
 //        tree.insert(stockLine10);
+//
+//        LeafNode foundNode = tree.search(stockLine.key);
+//        System.out.println("Found key " + stockLine.key + " in node " + foundNode);
+//        //foundNode.printStockLines();
+//
+//        LeafNode badNode = tree.search(uninserted.key);
 //        System.out.println("Need breakpoint");
 
         Tree tree = new Tree(10);
@@ -165,9 +172,76 @@ public class Main {
         loadData(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, false, tree);
         System.out.println("NYSE data loaded.");
 
-        System.out.println("Number of inserted stocklines: " + numberOfInsertedStockLines);
+        System.out.println("Number of inserted stock lines: " + numberOfInsertedStockLines);
         boolean result = tree.dataInOrder();
-        System.out.println("In order: " + result);
-        System.out.println("Breakpoint");
+        System.out.println("Data in order: " + result);
+
+        System.out.println("\n--------------------ALL KEYS----------------------");
+        System.out.println("Searching through randomly populated list - all keys.");
+        for(StockLine stockLine: stockLineSearchList) {
+            ArrayList<LeafNode> searchNodes = tree.search(stockLine.key, false, false, false);
+
+            if(searchNodes.isEmpty()) {
+                System.out.println("StockLine with key " + stockLine.key + " not found.");
+            } else {
+                if(searchNodes.size() > 1) System.out.println("Unique key found in more than one leaf...");
+                System.out.println("StockLine with key " + stockLine.key + " found in node " + searchNodes.get(0) + ".");
+            }
+        }
+
+        StockLine searchTest = stockLineSearchList.get(0);
+
+        System.out.println("\n--------------------DATE ONLY----------------------");
+        System.out.println("Searching for only records with date " + searchTest.getNumericalDate() + "(" + searchTest.getStringDate() + ").");
+        ArrayList<LeafNode> searchNodes = tree.search(searchTest.key, true, false, false);
+
+        if(searchNodes.isEmpty()) {
+            System.out.println("StockLine with key " + searchTest.getNumericalDate() + " not found.");
+        } else {
+            System.out.println("Found following leaves: ");
+            for(LeafNode leaf: searchNodes) {
+                System.out.println(leaf);
+            }
+        }
+
+        System.out.println("\n--------------------DATE AND TICKER----------------------");
+        System.out.println("Searching for only records with date and ticker " + searchTest.getNumericalDate() + "(" + searchTest.getStringDate() + ") " + searchTest.ticker);
+        searchNodes.clear();
+        searchNodes = tree.search(searchTest.key, false, true, false);
+
+        if(searchNodes.isEmpty()) {
+            System.out.println("StockLine with keys " + searchTest.getNumericalDate() + " - " + searchTest.ticker + " not found.");
+        } else {
+            System.out.println("Found following leaves: ");
+            for(LeafNode leaf: searchNodes) {
+                System.out.println(leaf);
+            }
+        }
+
+        System.out.println("\n--------------------DATE AND MARKET ID----------------------");
+        System.out.println("Searching for only records with date and marketId " + searchTest.getNumericalDate() + "(" + searchTest.getStringDate() + ") " + searchTest.marketId);
+        searchNodes.clear();
+        searchNodes = tree.search(searchTest.key, false, false, true);
+
+        if(searchNodes.isEmpty()) {
+            System.out.println("StockLine with keys " + searchTest.getNumericalDate() + " - " + searchTest.marketId + " not found.");
+        } else {
+            System.out.println("Found following leaves: ");
+            for(LeafNode leaf: searchNodes) {
+                System.out.println(leaf);
+            }
+        }
+
+        System.out.println("\n--------------------SEARCH FOR NONEXISTENT KEY----------------------");
+        StockLine dummyStockLine = new StockLine(1, "b", "a");
+
+        ArrayList<LeafNode> dummySearch = tree.search(dummyStockLine.key, false, false, false);
+
+        if(dummySearch.isEmpty()) {
+            System.out.println("Dummy stock line " + dummyStockLine.key + " not found in tree (this is expected and correct).");
+        } else {
+            System.out.println("Dummy stock line " + dummyStockLine.key + " found in node " + dummySearch +"; unexpected and incorrect.");
+        }
+
     }
 }

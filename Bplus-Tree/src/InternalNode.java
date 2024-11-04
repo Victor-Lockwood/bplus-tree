@@ -8,12 +8,6 @@ public class InternalNode extends TreeNode {
      */
     public ArrayList<TreeNode> children;
 
-    public InternalNode(int order, TreeNode nextNode, TreeNode parent, StockLineComparator comparator) {
-        super(order, nextNode, parent, comparator);
-
-        this.children = new ArrayList<>(order);
-    }
-
     /**
      * Use when a split occurs and the caller does not have a parent (it's the root).
      * @param order Order for the B+ tree.  Max number of children for a node.
@@ -76,12 +70,12 @@ public class InternalNode extends TreeNode {
     }
 
     public TreeNode insertValue(TreeNode treeNode, StockLineKey key) {
-        int position = Collections.binarySearch(this.keys, key, this.comparator);
+        int position = 0;
 
-        if(position < 0) {
-            //Key not in list, convert position
-            //This position will tell us the key of the next size up
-            position = -(position + 1);
+        for(StockLineKey nodeKey: this.keys) {
+
+            if(comparator.compare(key, nodeKey) < 0) break;
+            position++;
         }
 
         if(position == keys.size()) {
@@ -143,9 +137,4 @@ public class InternalNode extends TreeNode {
         }
     }
 
-    public TreeNode addRecord(StockLine stockLine) {
-        LeafNode leaf = findNode(stockLine.key);
-
-        return leaf.addRecord(stockLine);
-    }
 }

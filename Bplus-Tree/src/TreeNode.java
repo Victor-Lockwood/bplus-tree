@@ -6,6 +6,7 @@ import java.util.Collections;
  */
 public abstract class TreeNode {
 
+
     public final int order;
 
     /**
@@ -32,8 +33,6 @@ public abstract class TreeNode {
         this.parent = parent;
         this.comparator = comparator;
     }
-
-    public abstract TreeNode addRecord(StockLine stockLine);
 
     public static int getPositionFromNegative(int position) {
         return (-(position + 1));
