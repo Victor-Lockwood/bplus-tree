@@ -64,7 +64,14 @@ public class Tree {
 
 
         while(candidate != null) {
-            if(checkIfKeyInLeaf(candidate, key, this.comparator, date, dateTicker, dateMarket)) candidates.add(candidate);
+            if(checkIfKeyInLeaf(candidate, key, this.comparator, date, dateTicker, dateMarket)) {
+                candidates.add(candidate);
+            } else {
+                break;
+            }
+
+//            //Last key in the leaf is greater than the search key - end of the line
+//            if(comparator.compare(candidate.keys.get(candidate.keys.size() - 1), key) > 0) break;
             candidate = (LeafNode) candidate.nextNode;
         }
 
