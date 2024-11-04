@@ -201,6 +201,9 @@ public class Main {
             System.out.println("Found following leaves: ");
             for(LeafNode leaf: searchNodes) {
                 System.out.println(leaf);
+                for(StockLineKey key: leaf.keys) {
+                    System.out.println("    -   Key: " + key);
+                }
             }
         }
 
@@ -215,6 +218,9 @@ public class Main {
             System.out.println("Found following leaves: ");
             for(LeafNode leaf: searchNodes) {
                 System.out.println(leaf);
+                for(StockLineKey key: leaf.keys) {
+                    System.out.println("    -   Key: " + key);
+                }
             }
         }
 
@@ -229,6 +235,9 @@ public class Main {
             System.out.println("Found following leaves: ");
             for(LeafNode leaf: searchNodes) {
                 System.out.println(leaf);
+                for(StockLineKey key: leaf.keys) {
+                    System.out.println("    -   Key: " + key);
+                }
             }
         }
 
