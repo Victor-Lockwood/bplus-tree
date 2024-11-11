@@ -26,7 +26,7 @@ public class Main {
 
     static final Integer threshold = 250000;
 
-    static ArrayList<StockLine> stockLineSearchList = new ArrayList<>();
+    static ArrayList<StockLine> stockLineSearchList = new ArrayList<>(10);
 
     static boolean isVerbose = false;
     static int numberOfInsertedStockLines = 0;
@@ -101,7 +101,7 @@ public class Main {
                     numberOfInsertedStockLines++;
 
                     int randomNumber = random.nextInt(threshold + 1);
-                    if(randomNumber == 100) stockLineSearchList.add(stockLine);
+                    if(randomNumber == 100 && stockLineSearchList.size() < 10) stockLineSearchList.add(stockLine);
                 }
 
             }
@@ -250,6 +250,28 @@ public class Main {
             System.out.println("Dummy stock line " + dummyStockLine.key + " not found in tree (this is expected and correct).");
         } else {
             System.out.println("Dummy stock line " + dummyStockLine.key + " found in node " + dummySearch +"; unexpected and incorrect.");
+        }
+
+        System.out.println("\n--------------------SEARCH FOR NONEXISTENT KEY - TODAY'S DATE ----------------------");
+        StockLine dummyStockLine2 = new StockLine(20241110, "AAPL", "nasdaq");
+
+        ArrayList<LeafNode> dummySearch2 = tree.search(dummyStockLine2.key, false, false, false);
+
+        if(dummySearch.isEmpty()) {
+            System.out.println("Dummy stock line " + dummyStockLine2.key + " not found in tree (this is expected and correct).");
+        } else {
+            System.out.println("Dummy stock line " + dummyStockLine2.key + " found in node " + dummySearch2 +"; unexpected and incorrect.");
+        }
+
+        System.out.println("\n--------------------SEARCH FOR NONEXISTENT KEY - TODAY'S DATE (DATE ONLY) ----------------------");
+
+        dummySearch2.clear();
+        dummySearch2 = tree.search(dummyStockLine2.key, true, false, false);
+
+        if(dummySearch.isEmpty()) {
+            System.out.println("Dummy stock line " + dummyStockLine2.key + " not found in tree (this is expected and correct).");
+        } else {
+            System.out.println("Dummy stock line " + dummyStockLine2.key + " found in node " + dummySearch2 +"; unexpected and incorrect.");
         }
 
     }
