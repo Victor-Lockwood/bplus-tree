@@ -73,6 +73,18 @@ public class StockLine {
         return date;
     }
 
+    public String toCsvString() {
+        return  this.marketId + "," +
+                this.ticker.toUpperCase() + "," +
+                this.stringDate + "," +
+                this.numericalDate + "," +
+                this.open + "," +
+                this.adjustedClose + "," +
+                this.low + "," +
+                this.high + "," +
+                this.volume + "\n";
+    }
+
     public String toString() {
         return
                 "Ticker: " + this.ticker + "\n" +

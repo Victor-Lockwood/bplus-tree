@@ -1,5 +1,6 @@
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -31,8 +32,23 @@ public class Main {
     static boolean isVerbose = false;
     static int numberOfInsertedStockLines = 0;
 
-    public static void loadData(List<String> csvList, String directoryPath, String marketId, boolean verbose, Tree tree) throws IOException {
+    public static void loadData(List<String> csvList, String directoryPath, String marketId, boolean verbose, Tree tree, Boolean dumpData) throws IOException {
         Random random = new Random();
+
+        FileWriter csvOutputFile = null;
+        if(dumpData) {
+            csvOutputFile = new FileWriter(marketId + ".csv");
+            csvOutputFile.write("marketID" + "," +
+                    "ticker" + "," +
+                    "string_date" + "," +
+                    "number_date" + "," +
+                    "open" + "," +
+                    "adjusted_close" + "," +
+                    "low" + "," +
+                    "high" + "," +
+                    "volume" + "\n"
+            );
+        }
 
         for(String csv: csvList) {
 
@@ -97,15 +113,25 @@ public class Main {
                         System.out.println(stockLine);
                     }
 
-                    tree.insert(stockLine);
-                    numberOfInsertedStockLines++;
+                    if(dumpData) {
+                        csvOutputFile.write(stockLine.toCsvString());
+                    }
 
-                    int randomNumber = random.nextInt(threshold + 1);
-                    if(randomNumber == 100 && stockLineSearchList.size() < 10) stockLineSearchList.add(stockLine);
+                    if(tree != null) {
+                        tree.insert(stockLine);
+                        numberOfInsertedStockLines++;
+
+                        int randomNumber = random.nextInt(threshold + 1);
+                        if(randomNumber == 100 && stockLineSearchList.size() < 10) stockLineSearchList.add(stockLine);
+                    }
+
                 }
 
             }
 
+        }
+        if(dumpData) {
+            csvOutputFile.close();
         }
     }
 
@@ -121,6 +147,24 @@ public class Main {
                 .filter(file -> !file.isDirectory())
                 .map(File::getName)
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Load the CSVs, dump the cleaned data into new ones.
+     * @throws IOException
+     */
+    public static void dumpCleanedData() throws IOException {
+        System.out.println("Loading forbes data.");
+        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, false, null, true);
+        System.out.println("Forbes data loaded.");
+        System.out.println("Loading SP500.");
+        loadData(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, false, null, true);
+        System.out.println("SP500 data loaded.");
+        System.out.println("Loading NASDAQ.");
+        loadData(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, false, null, true);
+        System.out.println("Loading NYSE.");
+        loadData(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, false, null, true);
+        System.out.println("NYSE data loaded.");
     }
 
     public static void main(String[] args) throws IOException {
@@ -161,15 +205,15 @@ public class Main {
 
         Tree tree = new Tree(10);
         System.out.println("Loading forbes data.");
-        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, false, tree);
+        loadData(getCsvNames(FORBES_PATH), FORBES_PATH, FORBES_ID, false, tree, false);
         System.out.println("Forbes data loaded.");
         System.out.println("Loading SP500.");
-        loadData(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, false, tree);
+        loadData(getCsvNames(SP500_PATH), SP500_PATH, SP500_ID, false, tree, false);
         System.out.println("SP500 data loaded.");
         System.out.println("Loading NASDAQ.");
-        loadData(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, false, tree);
+        loadData(getCsvNames(NASDAQ_PATH), NASDAQ_PATH, NASDAQ_ID, false, tree, false);
         System.out.println("Loading NYSE.");
-        loadData(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, false, tree);
+        loadData(getCsvNames(NYSE_PATH), NYSE_PATH, NYSE_ID, false, tree, false);
         System.out.println("NYSE data loaded.");
 
         System.out.println("Number of inserted stock lines: " + numberOfInsertedStockLines);
