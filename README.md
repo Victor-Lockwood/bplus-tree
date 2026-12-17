@@ -16,7 +16,7 @@ In the case of searching for a value, the same find procedure described above is
 Validation is performed by retrieving the minimum leaf of the tree (using key values -1, “a”, “a”), and then traversing through the leaves via the `nextNode` reference and verifying that all keys are in order.  If this is the case, the validation method returns true.  Otherwise, it returns false.
 
 ## Usage
-The `main` method in `Main.java` runs the main script, it is not interactive.
+The `main` method in `Main.java` runs the main script, it is not interactive. Results are saved in the root directory to `.txt` files.
 
 This program expects CSVs to be loaded into a directory path `stock_market_data/<market name>/csv` in the root directory.  These folders are not provided in the repo.
 
